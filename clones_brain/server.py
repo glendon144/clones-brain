@@ -58,6 +58,22 @@ def get_list_recent(limit: int = 20) -> dict[str, object]:
     return {"ok": True, "thoughts": thoughts, "count": len(thoughts)}
 
 
+@app.get("/search")
+def get_search(query: str, limit: int = 20) -> dict[str, object]:
+    settings = load_settings()
+    safe_limit = min(max(limit, 1), 200)
+
+    with closing(connect_db(settings.db_path)) as conn:
+        thoughts, mode = search_thoughts(conn, query, safe_limit)
+    return {
+        "ok": True,
+        "query": query,
+        "mode": mode,
+        "thoughts": thoughts,
+        "count": len(thoughts),
+    }
+
+
 @app.post("/search_thoughts")
 def post_search_thoughts(request: SearchRequest) -> dict[str, object]:
     settings = load_settings()
